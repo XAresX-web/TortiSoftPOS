@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TortillaPOS - Sistema de Punto de Venta</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="pos-container">
+        <!-- Barra Superior -->
+        <header class="top-bar">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                        <path d="M8 12C8 12 10 14 12 14C14 14 16 12 16 12" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                </div>
+                <h1 class="logo-text">TortillaPOS</h1>
+            </div>
+            <div class="header-info">
+                <div class="user-info">
+                    <span class="user-icon">👤</span>
+                    <span class="user-name">Cajero: <strong id="cashier-name">María González</strong></span>
+                </div>
+                <div class="shift-info">
+                    <span class="shift-label">Turno:</span>
+                    <span class="shift-time" id="shift-time">08:00 - 16:00</span>
+                </div>
+                <div class="datetime-display">
+                    <span id="current-time">00:00:00</span>
+                    <span id="current-date">01/01/2024</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+            <!-- Panel Izquierdo - Productos -->
+            <section class="products-panel">
+                <div class="search-bar">
+                    <input type="text" id="product-search" placeholder="🔍 Buscar producto..." class="search-input">
+                </div>
+
+                <!-- Categorías -->
+                <div class="categories">
+                    <button class="category-btn active" data-category="todos">Todos</button>
+                    <button class="category-btn" data-category="tortillas">Tortillas</button>
+                    <button class="category-btn" data-category="masa">Masa</button>
+                    <button class="category-btn" data-category="tostadas">Tostadas</button>
+                    <button class="category-btn" data-category="otros">Otros</button>
+                </div>
+
+                <!-- Grid de Productos -->
+                <div class="products-grid" id="products-grid">
+                    <!-- Los productos se cargarán dinámicamente -->
+                </div>
+            </section>
+
+            <!-- Panel Derecho - Carrito y Pago -->
+            <section class="checkout-panel">
+                <div class="cart-header">
+                    <h2>Orden Actual</h2>
+                    <button class="clear-cart-btn" id="clear-cart">🗑️ Limpiar</button>
+                </div>
+
+                <div class="cart-items" id="cart-items">
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🛒</div>
+                        <p>No hay productos en el carrito</p>
+                        <p class="empty-cart-hint">Selecciona productos para comenzar</p>
+                    </div>
+                </div>
+
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>IVA (16%):</span>
+                        <span id="tax">$0.00</span>
+                    </div>
+                    <div class="summary-row total-row">
+                        <span>TOTAL:</span>
+                        <span id="total">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="payment-methods">
+                    <button class="payment-btn cash-btn" data-method="efectivo">
+                        💵 Efectivo
+                    </button>
+                    <button class="payment-btn card-btn" data-method="tarjeta">
+                        💳 Tarjeta
+                    </button>
+                    <button class="payment-btn transfer-btn" data-method="transferencia">
+                        📱 Transferencia
+                    </button>
+                </div>
+
+                <button class="checkout-btn" id="checkout-btn" disabled>
+                    Procesar Pago
+                </button>
+            </section>
+        </main>
+
+        <!-- Barra Inferior con Acciones Rápidas -->
+        <footer class="bottom-bar">
+            <button class="action-btn" id="btn-sales">
+                <span class="action-icon">📊</span>
+                <span>Ventas</span>
+            </button>
+            <button class="action-btn" id="btn-inventory">
+                <span class="action-icon">📦</span>
+                <span>Inventario</span>
+            </button>
+            <button class="action-btn" id="btn-reports">
+                <span class="action-icon">📈</span>
+                <span>Reportes</span>
+            </button>
+            <button class="action-btn" id="btn-settings">
+                <span class="action-icon">⚙️</span>
+                <span>Ajustes</span>
+            </button>
+        </footer>
+    </div>
+
+    <!-- Modal de Pago -->
+    <div class="modal" id="payment-modal">
+        <div class="modal-content payment-modal-content">
+            <div class="modal-header">
+                <h2>Procesar Pago</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-summary-modal">
+                    <div class="payment-total-display">
+                        <span>Total a Pagar:</span>
+                        <span class="payment-total-amount" id="payment-total-amount">$0.00</span>
+                    </div>
+                    <div class="payment-method-display" id="payment-method-display">
+                        Método: <strong>Efectivo</strong>
+                    </div>
+                </div>
+
+                <div class="payment-input-section" id="cash-payment-section">
+                    <label for="cash-received">Efectivo Recibido:</label>
+                    <input type="number" id="cash-received" class="payment-input" placeholder="0.00" step="0.01">
+                    <div class="quick-amounts">
+                        <button class="quick-amount-btn" data-amount="20">$20</button>
+                        <button class="quick-amount-btn" data-amount="50">$50</button>
+                        <button class="quick-amount-btn" data-amount="100">$100</button>
+                        <button class="quick-amount-btn" data-amount="200">$200</button>
+                        <button class="quick-amount-btn" data-amount="500">$500</button>
+                        <button class="quick-amount-btn" data-amount="1000">$1000</button>
+                    </div>
+                    <div class="change-display">
+                        <span>Cambio:</span>
+                        <span class="change-amount" id="change-amount">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="payment-input-section hidden" id="card-payment-section">
+                    <div class="card-payment-info">
+                        <p>✓ Terminal de tarjeta lista</p>
+                        <p>Esperando autorización...</p>
+                    </div>
+                </div>
+
+                <div class="payment-input-section hidden" id="transfer-payment-section">
+                    <div class="transfer-payment-info">
+                        <p>Número de referencia:</p>
+                        <input type="text" id="transfer-reference" class="payment-input" placeholder="Ingrese número de referencia">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn" id="cancel-payment">Cancelar</button>
+                <button class="modal-btn confirm-btn" id="confirm-payment">Confirmar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Éxito -->
+    <div class="modal" id="success-modal">
+        <div class="modal-content success-modal-content">
+            <div class="success-icon">✓</div>
+            <h2>Pago Exitoso</h2>
+            <p>La venta se ha registrado correctamente</p>
+            <div class="success-details">
+                <p>Ticket #: <strong id="ticket-number">0000</strong></p>
+                <p>Total: <strong id="success-total">$0.00</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn print-btn" id="print-ticket">Imprimir Ticket</button>
+                <button class="modal-btn confirm-btn" id="close-success">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Inventario -->
+    <div class="modal" id="inventory-modal">
+        <div class="modal-content inventory-modal-content">
+            <div class="modal-header">
+                <h2>Control de Inventario</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="inventory-table-container">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Categoría</th>
+                                <th>Stock</th>
+                                <th>Precio</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Reportes -->
+    <div class="modal" id="reports-modal">
+        <div class="modal-content reports-modal-content">
+            <div class="modal-header">
+                <h2>Reportes de Ventas</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="reports-summary">
+                    <div class="report-card">
+                        <div class="report-icon">💰</div>
+                        <div class="report-details">
+                            <span class="report-label">Ventas Hoy</span>
+                            <span class="report-value" id="sales-today">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-icon">🧾</div>
+                        <div class="report-details">
+                            <span class="report-label">Tickets Hoy</span>
+                            <span class="report-value" id="tickets-today">0</span>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-icon">📊</div>
+                        <div class="report-details">
+                            <span class="report-label">Promedio</span>
+                            <span class="report-value" id="average-ticket">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-icon">🏆</div>
+                        <div class="report-details">
+                            <span class="report-label">Producto Top</span>
+                            <span class="report-value" id="top-product">-</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="sales-history">
+                    <h3>Historial de Ventas</h3>
+                    <div class="sales-list" id="sales-list">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
